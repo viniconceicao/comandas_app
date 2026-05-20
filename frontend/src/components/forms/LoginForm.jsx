@@ -21,17 +21,14 @@ const LoginForm = () => {
     const { login } = useAuth();
 
     // função que chama o login do AuthContext ao enviar o formulário
-    const onSubmit = (data) => {
+    const onSubmit = async (data) => {
         const { usuario, senha } = data;
-        // chama o login do contexto
-        login(usuario, senha);
-        // Verifica se o AuthContext salvou o login no sessionStorage
-        const ok = sessionStorage.getItem('loginRealizado') === 'true';
+        // chama o login do contexto e aguarda resultado (evita race condition)
+        const ok = await login(usuario, senha);
         if (ok) {
             showSnackbar('Login realizado com sucesso!', 'success');
-        } else {
-            showSnackbar('Usuário ou senha inválidos', 'error');
         }
+        // Em caso de falha, o AuthContext já emite um snackbar de erro
     };
 
     // renderização do componente
